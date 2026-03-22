@@ -7,7 +7,16 @@ import Button from "./Button";
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
+  {
+    label: "Services",
+    href: "/services",
+    subLinks: [
+      { label: "Lawn Care", href: "/services/lawn-care" },
+      { label: "Garden Design", href: "/services/garden-design" },
+      { label: "Irrigation Systems", href: "/services/irrigation" },
+      { label: "Tree Planting", href: "/services/tree-planting" },
+    ]
+  },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
@@ -16,6 +25,7 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSubnavOpen, setMobileSubnavOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -68,22 +78,50 @@ export default function Navbar() {
         {/* Desktop Nav */}
         <div className="hidden lg:flex items-center gap-8">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive =
+              pathname === link.href ||
+              (link.href !== "/" && pathname.startsWith(link.href));
+
             return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`text-[13px] font-bold tracking-wider uppercase transition-colors duration-300 hover:text-green-500 flex items-center gap-1.5 ${
-                  isActive ? "text-green-500" : "text-dark"
-                }`}
-              >
-                {link.label}
-                {link.label === "Services" && (
-                  <svg className="w-3 h-3 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+              <div key={link.href} className="relative group">
+                <Link
+                  href={link.href}
+                  className={`text-[13px] font-bold tracking-wider uppercase transition-colors duration-300 hover:text-green-500 flex items-center gap-1.5 py-4 ${
+                    isActive ? "text-green-500" : "text-dark"
+                  }`}
+                >
+                  {link.label}
+                  {link.subLinks && (
+                    <svg
+                      className="w-3 h-3 stroke-[3] transition-transform duration-300 group-hover:rotate-180"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  )}
+                </Link>
+
+                {/* Dropdown */}
+                {link.subLinks && (
+                  <div className="absolute top-[85%] left-1/2 -translate-x-1/2 w-56 bg-white rounded-2xl shadow-xl shadow-black/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 translate-y-2 group-hover:translate-y-0 overflow-hidden py-3 border border-gray-100">
+                    {link.subLinks.map((subLink) => (
+                      <Link
+                        key={subLink.href}
+                        href={subLink.href}
+                        className="block px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-green-500 hover:bg-green-50/50 transition-colors"
+                      >
+                        {subLink.label}
+                      </Link>
+                    ))}
+                  </div>
                 )}
-              </Link>
+              </div>
             );
           })}
         </div>
@@ -126,24 +164,72 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
-        className={`lg:hidden absolute top-full left-0 right-0 bg-white shadow-2xl transition-all duration-300 overflow-hidden ${
-          mobileOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+        className={`lg:hidden pointer-events-auto absolute top-full left-4 right-4 mt-2 bg-white rounded-3xl shadow-2xl transition-all duration-300 overflow-hidden ${
+          mobileOpen ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        <div className="px-6 py-6 flex flex-col gap-4">
+        <div className="px-6 py-6 flex flex-col gap-2">
           {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="text-gray-700 font-medium text-lg hover:text-green-500 transition-colors"
-            >
-              {link.label}
-            </Link>
+            <div key={link.href}>
+              <div className="flex items-center justify-between">
+                <Link
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2 text-dark font-bold text-lg hover:text-green-500 transition-colors"
+                >
+                  {link.label}
+                </Link>
+                {link.subLinks && (
+                  <button
+                    onClick={() => setMobileSubnavOpen(!mobileSubnavOpen)}
+                    className="p-2 text-gray-400 hover:text-green-500 transition-colors"
+                    aria-label="Toggle sub-menu"
+                  >
+                    <svg
+                      className={`w-5 h-5 transition-transform duration-300 ${
+                        mobileSubnavOpen ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </button>
+                )}
+              </div>
+              
+              {/* Mobile Subnav */}
+              {link.subLinks && (
+                <div
+                  className={`pl-4 flex flex-col gap-2 overflow-hidden transition-all duration-300 ${
+                    mobileSubnavOpen ? "max-h-48 opacity-100 mt-2" : "max-h-0 opacity-0 mt-0"
+                  }`}
+                >
+                  {link.subLinks.map((subLink) => (
+                    <Link
+                      key={subLink.href}
+                      href={subLink.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="block py-1.5 text-gray-500 font-medium hover:text-green-500 transition-colors"
+                    >
+                      {subLink.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
-          <Button href="/contact" size="sm" className="mt-2">
-            Get a Quote
-          </Button>
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            <Button href="/contact" size="md" className="w-full">
+              Get Started
+            </Button>
+          </div>
         </div>
       </div>
     </header>
